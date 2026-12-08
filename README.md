@@ -19,3 +19,4 @@ Static front end (GitHub Pages) + free Supabase backend (database, login, storag
 - Never commit `.env`, the Supabase `service_role` key, Daraja keys or passwords.
 - The `anon` key in `config.js` is meant to be public; the database security rules protect your data.
 - Live M-Pesa payments stay OFF (`MPESA_ENV=sandbox`) until the owner approves.
+ip-salt supabase sec =@come2Bluecurrentswimming@anyday#tuswim!!
