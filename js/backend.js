@@ -11,14 +11,14 @@
   var authErr = AUTHP.get('error_code') || AUTHP.get('error'), authType = AUTHP.get('type'), hadToken = !!AUTHP.get('access_token');
   var sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
   var $ = function (id) { return document.getElementById(id); };
-  var isAdmin = false, ready = false, last = '', busy = false, timer = null, tsToken = '';
+  var isSuper = false, isAdmin = false, ready = false, last = '', busy = false, timer = null, tsToken = '';
 
   // ---------- mapping between page state and database rows ----------
   function fromProg(r) { return { s: r.slug, cat: r.category, n: r.name, l: r.level, t: r.format, d: r.description, price: r.price_kes, months: r.months, pub: r.published }; }
   function toProg(p, i) { return { slug: p.s, category: p.cat, name: p.n, level: p.l, format: p.t || '', description: p.d || '', price_kes: p.price || 0, months: p.months || 0, published: p.pub !== false, sort_order: i + 1 }; }
   function fromCoach(r) { return { id: r.id, name: r.name, role: r.role, bio: r.bio, levels: r.levels || [], photo: r.photo_url || '' }; }
   function snap() {
-    return JSON.stringify({ P: P, wa: S.wa, open: S.open, bundle: S.bundle, f: S.f, c: S.c, posts: S.posts, ev: S.events, gl: S.gallery, info: S.info });
+    return JSON.stringify({ P: P, wa: S.wa, open: S.open, bundle: S.bundle, f: S.f, c: S.c, posts: S.posts, ev: S.events, gl: S.gallery, info: S.info, hero: S.hero });
   }
   function toast(text, bad) {
     var t = $('toast');
@@ -52,7 +52,7 @@
     if (!r[0].error) { P.length = 0; r[0].data.forEach(function (x) { P.push(fromProg(x)); }); }
     if (!r[1].error) { S.c = r[1].data.map(fromCoach); }
     var v = r[2].data && r[2].data.value;
-    if (v) { if (v.info) S.info = { email: v.info.email || '', address: v.info.address || '', hours: v.info.hours || '' }; S.wa = v.wa || S.wa; S.open = !!v.open; S.bundle = v.bundle || 0; if (v.founder) { S.f.name = v.founder.name; S.f.role = v.founder.role; S.f.bio = v.founder.bio; S.f.photo = v.founder.photo || S.f.photo; } }
+    if (v) { if (v.hero) S.hero = { title: v.hero.title || S.hero.title, text: v.hero.text || '', video: v.hero.video || '' }; if (v.info) S.info = { email: v.info.email || '', address: v.info.address || '', hours: v.info.hours || '' }; S.wa = v.wa || S.wa; S.open = !!v.open; S.bundle = v.bundle || 0; if (v.founder) { S.f.name = v.founder.name; S.f.role = v.founder.role; S.f.bio = v.founder.bio; S.f.photo = v.founder.photo || S.f.photo; } }
   }
   async function loadPosts(member) {
     S.posts = [];
@@ -95,14 +95,47 @@
     history.replaceState(null, '', location.pathname);   // remove tokens from the address bar
   }
 
+  function adminLink() {
+    var t = document.querySelector('header .tools'), a = $('adminLink'); if (!t) return;
+    if (isAdmin && !a) { a = document.createElement('a'); a.id = 'adminLink'; a.className = 'btn ghost'; a.href = '#admin-editor'; a.textContent = 'Admin'; a.style.cssText = 'padding:7px 14px;font-size:14px'; t.insertBefore(a, t.firstChild); }
+    if (!isAdmin && a) a.remove();
+  }
+  async function loadStaff() {
+    var el = $('stlist'); if (!el) return; el.innerHTML = '';
+    var r = await sb.rpc('list_staff');
+    if (r.error) { el.textContent = 'Could not load staff: ' + r.error.message; return; }
+    (r.data || []).forEach(function (x) {
+      var d = document.createElement('div'); d.className = 'card';
+      var h = document.createElement('h3'); h.textContent = x.email; var p = document.createElement('p'); p.textContent = x.role === 'super_admin' ? 'Super admin' : 'Admin';
+      var bt = document.createElement('button'); bt.className = 'rm'; bt.textContent = 'Remove access';
+      bt.onclick = async function () {
+        if (!bt.dataset.c) { bt.dataset.c = 1; bt.textContent = 'Tap again to confirm'; return; }
+        var rr = await sb.rpc('remove_role', { p_email: x.email, p_role: x.role });
+        if (rr.error) toast('✗ ' + rr.error.message, true); else { toast('✓ Access removed'); loadStaff(); }
+      };
+      d.append(h, p, bt); el.appendChild(d);
+    });
+    if (!(r.data || []).length) el.textContent = 'No staff yet.';
+  }
+  var stAdd = $('st-add');
+  if (stAdd) stAdd.onclick = async function () {
+    var em = $('st-email').value.trim().toLowerCase(), role = $('st-role').value, m = $('st-msg');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { m.style.color = '#e5484d'; m.textContent = 'Enter a valid email address.'; return; }
+    m.style.color = ''; m.textContent = 'Saving…';
+    var r = await sb.rpc('assign_role', { p_email: em, p_role: role });
+    if (r.error) { m.style.color = '#e5484d'; m.textContent = '✗ ' + r.error.message; toast('✗ ' + r.error.message, true); return; }
+    m.textContent = '✓ Access granted. They can log in via Staff in the footer.'; toast('✓ Access granted'); $('st-email').value = ''; loadStaff();
+  };
+
   // ---------- auth state ----------
   async function refreshUser() {
     var ses = (await sb.auth.getSession()).data.session, member = false;
-    isAdmin = false;
+    isAdmin = false; isSuper = false;
     if (ses) {
       member = true;
       var roles = await sb.from('user_roles').select('role').eq('user_id', ses.user.id);
       isAdmin = !roles.error && roles.data.some(function (x) { return x.role === 'admin' || x.role === 'super_admin'; });
+      isSuper = !roles.error && roles.data.some(function (x) { return x.role === 'super_admin'; });
     }
     window.MEM = member;
     await load(); await loadPosts(member);
@@ -112,6 +145,8 @@
     var demo = document.querySelector('a[href="#admin-editor"]'); if (demo) demo.hidden = !isAdmin;
     var w = document.querySelector('#v-editor .warn'); if (w) w.textContent = 'Live mode: changes you make here are saved to the database automatically.';
     ready = true;
+    adminLink();
+    if ($('staffbox')) { $('staffbox').hidden = !isSuper; if (isSuper) loadStaff(); }
     if (ses && isAdmin) status('Signed in as ' + ses.user.email + ' (admin). Changes save automatically.', false, true);
     guard();
     window.renderSite();
@@ -161,7 +196,7 @@
       var cur = await sb.from('programmes').select('slug'); var keep = P.map(function (p) { return p.s; });
       var gone = (cur.data || []).map(function (x) { return x.slug; }).filter(function (s) { return keep.indexOf(s) < 0; });
       if (gone.length) { var d1 = await sb.from('programmes').delete().in('slug', gone); if (d1.error) throw new Error('Cannot delete a programme that has bookings. Unpublish it instead.'); }
-      var e2 = await sb.from('site_settings').upsert({ key: 'site', value: { wa: S.wa, open: S.open, bundle: S.bundle || 0, info: S.info, founder: { name: S.f.name, role: S.f.role, bio: S.f.bio, photo: S.f.photo } }, updated_at: new Date().toISOString() }); if (e2.error) throw e2.error;
+      var e2 = await sb.from('site_settings').upsert({ key: 'site', value: { wa: S.wa, open: S.open, bundle: S.bundle || 0, info: S.info, hero: S.hero, founder: { name: S.f.name, role: S.f.role, bio: S.f.bio, photo: S.f.photo } }, updated_at: new Date().toISOString() }); if (e2.error) throw e2.error;
       await syncList('coaches', S.c, function (c, i) { return { id: c.id, name: c.name, role: c.role, bio: c.bio, levels: c.levels, photo_url: c.photo || null, sort_order: i + 1 }; });
       await syncList('events', S.events, function (x) { return { id: x.id, title: x.title, description: x.desc || '', venue: x.venue || '', starts_at: x.start, price_kes: x.price || 0, published: x.pub !== false }; });
       await syncList('gallery_items', S.gallery, function (x, i) { return { id: x.id, url: x.url, caption: x.caption || '', alt_text: x.alt, category: x.cat, published: x.pub !== false, sort_order: i + 1 }; });
