@@ -20,10 +20,22 @@
   function snap() {
     return JSON.stringify({ P: P, wa: S.wa, open: S.open, bundle: S.bundle, f: S.f, c: S.c, posts: S.posts, ev: S.events, gl: S.gallery, info: S.info });
   }
-  function status(t, bad) {
+  function toast(text, bad) {
+    var t = $('toast');
+    if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;max-width:92vw;padding:12px 18px;border-radius:10px;color:#fff;font-size:15px;box-shadow:0 4px 18px rgba(0,0,0,.35)'; document.body.appendChild(t); }
+    t.style.background = bad ? '#a33a2a' : '#0a7a4b'; t.textContent = text; t.hidden = false;
+    clearTimeout(t._h); t._h = setTimeout(function () { t.hidden = true; }, bad ? 9000 : 3500);
+  }
+  function status(t, bad, quiet) {
     var el = $('sync');
-    if (!el) { el = document.createElement('div'); el.id = 'sync'; el.className = 'warn'; var v = $('v-editor'); if (v) v.querySelector('.wrap').insertBefore(el, v.querySelector('.wrap').children[2]); else return; }
-    el.style.color = bad ? '#e5484d' : ''; el.textContent = t;
+    if (!el) { var v = $('v-editor'); var w = v && v.querySelector('.wrap'); if (w) { el = document.createElement('div'); el.id = 'sync'; el.className = 'warn'; w.insertBefore(el, w.children[2] || null); } }
+    if (el) { el.style.color = bad ? '#e5484d' : ''; el.textContent = t; }
+    if (!quiet) toast(t, bad);
+  }
+  function editorMsgs(text, bad) {
+    document.querySelectorAll('#v-editor .formMsg').forEach(function (m) {
+      if (/^(Saved|Saving|Photo added|Coach added|Post added|✓|✗)/.test(m.textContent)) { m.style.color = bad ? '#e5484d' : ''; m.textContent = text; }
+    });
   }
 
   // ---------- load public data ----------
@@ -100,12 +112,13 @@
     var demo = document.querySelector('a[href="#admin-editor"]'); if (demo) demo.hidden = !isAdmin;
     var w = document.querySelector('#v-editor .warn'); if (w) w.textContent = 'Live mode: changes you make here are saved to the database automatically.';
     ready = true;
+    if (ses && isAdmin) status('Signed in as ' + ses.user.email + ' (admin). Changes save automatically.', false, true);
     guard();
     window.renderSite();
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-out]');
-    if (a) { e.preventDefault(); sb.auth.signOut().then(function () { location.hash = ''; return refreshUser(); }); }
+    if (a) { e.preventDefault(); sb.auth.signOut().then(function () { location.hash = ''; return refreshUser(); }).then(function () { banner('✓ You have been logged out.', true, false, 5); }); }
   });
   function guard() {
     if (location.hash === '#admin-editor') {
@@ -117,10 +130,12 @@
   sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT' && ready) refreshUser(); });
 
   // ---------- admin saves: wrap renderSite and push changes ----------
-  var origRender = window.renderSite;
+  var origRender = window.renderSite, again = false;
   window.renderSite = function () {
-    origRender.apply(this, arguments);
-    if (isAdmin && ready) { clearTimeout(timer); timer = setTimeout(push, 800); }
+    try { origRender.apply(this, arguments); } catch (e) { console.error('renderSite error', e); }   // a display error must never block saving
+    if (!ready) return;
+    if (isAdmin) { clearTimeout(timer); timer = setTimeout(push, 600); }
+    else if ($('v-editor') && !$('v-editor').hidden && snap() !== last) { toast('You are not signed in as an admin, so changes are NOT saved.', true); last = snap(); }
   };
   async function upload(o, k, name) {
     var v = o[k]; if (!v || v.indexOf('data:') !== 0) return;
@@ -131,8 +146,11 @@
     o[k] = sb.storage.from('media').getPublicUrl(path).data.publicUrl;
   }
   async function push() {
-    if (!isAdmin || busy || snap() === last) return;
-    busy = true; status('Saving…');
+    if (!isAdmin || !ready) return;
+    if (busy) { again = true; return; }
+    if (snap() === last) return;
+    busy = true; var ok = false;
+    status('Saving…', false, true); editorMsgs('Saving…');
     try {
       await upload(S.f, 'photo', 'founder');
       for (var i = 0; i < S.c.length; i++) { S.c[i].id = S.c[i].id || crypto.randomUUID(); await upload(S.c[i], 'photo', 'coach'); }
@@ -148,9 +166,19 @@
       await syncList('events', S.events, function (x) { return { id: x.id, title: x.title, description: x.desc || '', venue: x.venue || '', starts_at: x.start, price_kes: x.price || 0, published: x.pub !== false }; });
       await syncList('gallery_items', S.gallery, function (x, i) { return { id: x.id, url: x.url, caption: x.caption || '', alt_text: x.alt, category: x.cat, published: x.pub !== false, sort_order: i + 1 }; });
       await syncList('resource_posts', S.posts, function (p) { return { id: p.id, platform: p.plat, title: p.title, posted_by: p.by || '', url: p.url }; });
-      last = snap(); status('Saved to the database ✓');
-    } catch (err) { status('Could not save: ' + (err.message || 'unknown error') + '. Reload the page to see what is stored.', true); }
+      var v1 = await sb.from('site_settings').select('value').eq('key', 'site').maybeSingle();
+      if (v1.error || !v1.data || v1.data.value.open !== S.open || (v1.data.value.bundle || 0) !== (S.bundle || 0)) throw new Error('The database did not keep the change. Check that this account has the admin role.');
+      var v2 = await sb.from('programmes').select('slug');
+      if (v2.error || v2.data.length !== P.length) throw new Error('Programmes were not saved correctly.');
+      last = snap(); ok = true;
+      status('✓ Saved to the database', false); editorMsgs('✓ Saved to the database');
+    } catch (err) {
+      var m = ((err && err.message) || String(err)) + (err && err.code ? ' (' + err.code + ')' : '');
+      console.error('save failed', err);
+      status('✗ Not saved: ' + m, true); editorMsgs('✗ Not saved: ' + m, true);
+    }
     busy = false;
+    if (ok && (again || snap() !== last)) { again = false; setTimeout(push, 300); }
   }
   async function syncList(table, arr, map) {
     if (arr.length) { var u = await sb.from(table).upsert(arr.map(map), { onConflict: 'id' }); if (u.error) throw u.error; }
