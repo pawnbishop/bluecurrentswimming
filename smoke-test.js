@@ -19,7 +19,7 @@ function el(id){
 }
 const created=()=>{const e=el('c'+Math.random());return e};
 let timers=[];const listeners={};
-const doc={getElementById:id=>{ if(!ids.has(id)&&!['toast','sync','cbanner'].includes(id)){errors.push('getElementById missing id: '+id);} return el(id)},
+const doc={getElementById:id=>{ if(!ids.has(id)&&!['toast','sync','cbanner','adminLink'].includes(id)){errors.push('getElementById missing id: '+id);} return el(id)},
   createElement:created,querySelector:()=>el('qs'),querySelectorAll:()=>[],body:el('body'),head:el('head'),documentElement:el('html'),title:'',
   addEventListener(){}, };
 // ---- fake supabase
@@ -36,7 +36,8 @@ function table(name){const st={op:'select',f:{},single:false,p:null,key:'id'};
     if(st.op==='upsert'){writes.push(name);st.p.forEach(p=>{const i=rows.findIndex(x=>x[st.key]===p[st.key]);if(i>-1)rows[i]={...rows[i],...p};else rows.push({...p})});return{data:null,error:null}}
     if(st.op==='delete'){writes.push(name+':delete');const [k,v]=st.inn;db[name]=rows.filter(x=>!v.includes(x[k]));return{data:null,error:null}}}
   return api}
-const sbClient={from:table,auth:{getSession:async()=>({data:{session:{user:{id:'u1',email:'owner@x.com',user_metadata:{full_name:'Owner Test'}}}}}),onAuthStateChange(){},signOut:async()=>({}),signInWithPassword:async()=>({data:{user:{user_metadata:{}}}}),resend:async()=>({})},
+const rpcCalls=[];
+const sbClient={from:table,rpc:async(n,a)=>{rpcCalls.push(n+':'+JSON.stringify(a));return n==='list_staff'?{data:[{email:'a@b.co',role:'admin'}],error:null}:{error:null}},auth:{getSession:async()=>({data:{session:{user:{id:'u1',email:'owner@x.com',user_metadata:{full_name:'Owner Test'}}}}}),onAuthStateChange(){},signOut:async()=>({}),signInWithPassword:async()=>({data:{user:{user_metadata:{}}}}),resend:async()=>({})},
   storage:{from:()=>({upload:async()=>({}),getPublicUrl:()=>({data:{publicUrl:'https://x/y.jpg'}})})}};
 const sandbox={document:doc,location:{hash:'',search:'',origin:'https://x.github.io',pathname:'/r/'},history:{replaceState(){}},
   localStorage:{getItem(){return null},setItem(){}},matchMedia:()=>({matches:false}),console:{log(){},error:(...a)=>errors.push('console.error: '+a.map(x=>x&&x.message||x).join(' '))},
@@ -48,8 +49,7 @@ const sandbox={document:doc,location:{hash:'',search:'',origin:'https://x.github
 sandbox.scrollTo=()=>{};sandbox.window=sandbox;vm.createContext(sandbox);
 const flush=async()=>{for(let i=0;i<8;i++){const t=timers;timers=[];for(const f of t){try{await f()}catch(e){errors.push('timer: '+e.message)}}await new Promise(r=>setImmediate(r))}};
 (async()=>{
-  try{vm.runInContext(scripts[0],sandbox)}catch(e){errors.push('main script load: '+e.message)}
-  try{vm.runInContext(scripts[1],sandbox)}catch(e){errors.push('main script 2: '+e.message)}
+  scripts.forEach((c,i)=>{try{vm.runInContext(c,sandbox)}catch(e){errors.push('inline script '+i+': '+e.message)}});
   try{vm.runInContext(fs.readFileSync(root+'js/backend.js','utf8'),sandbox)}catch(e){errors.push('backend load: '+e.message)}
   await flush();
   const run=c=>{try{return vm.runInContext(c,sandbox)}catch(e){errors.push('RUN '+c.slice(0,50)+' -> '+e.message)}};
@@ -73,5 +73,11 @@ const flush=async()=>{for(let i=0;i<8;i++){const t=timers;timers=[];for(const f 
   els['i-email'].value='hello@club.co.ke';els['i-addr'].value='Juja';els['i-hours'].value='6-8';els['i-save'].onclick();await flush();console.log('info saved:',JSON.stringify(db.site_settings[0].value.info));
   // 6. unpublish via state
   run("P[0].pub=true;renderSite()");await flush();console.log('learn-to-swim published in DB:',db.programmes.find(p=>p.slug==='learn-to-swim').published);
+  // 7. hero text
+  els['h-title'].value='Dive in with BlueCurrent';els['h-text'].value='New hero text';els['h-video'].value='https://cdn.example.com/pool.mp4';els['h-alt'].value='Swimmer in a pool';els['h-save'].onclick();await flush();
+  console.log('hero saved:',JSON.stringify(db.site_settings[0].value.hero));
+  els['h-video'].value='http://bad.com/x.mov';els['h-save'].onclick();console.log('bad video rejected:',els['h-msg'].textContent);
+  // 8. staff role assignment (super admin)
+  els['st-email'].value='coach@club.co.ke';els['st-role'].value='admin';await els['st-add'].onclick();await flush();console.log('rpc calls:',rpcCalls.join(' | '));
   console.log('ERRORS:',errors.length?errors:'none');
 })();
