@@ -1,5 +1,7 @@
 # Setup (about 45 minutes, all free)
 
+> **Re-uploading the files?** Your own `config.js` holds your Supabase URL and anon key. Re-enter them in the new `config.js` after uploading, or the site drops back to preview mode.
+
 ## 1. GitHub and Pages
 1. Create a GitHub account and a new **public** repository (e.g. `bluecurrent`).
 2. On the repo page choose Add file > Upload files. Drag in everything from this folder (including the hidden `.nojekyll`, `.gitignore`, `.env.example`; if the web uploader skips hidden files, add them with GitHub Desktop or git).
@@ -9,7 +11,7 @@ Custom domain later: Settings > Pages > Custom domain.
 
 ## 2. Supabase project
 1. supabase.com > New project (free plan). Choose a region close to Kenya (e.g. Europe or Mumbai if offered). Save the database password in a password manager.
-2. SQL Editor > New query > paste all of `supabase/migrations/001_init.sql` > Run. It must finish with no errors.
+2. SQL Editor > New query > paste all of `supabase/migrations/001_init.sql` > Run. Then run `002_events_gallery.sql` the same way. Both must finish with no errors. (Already ran 001? Run only 002.)
 3. Project Settings > API: copy **Project URL** and the **anon public** key into `config.js`, commit, push. (Never copy the service_role key anywhere.)
 4. Authentication > URL Configuration: Site URL = your Pages address; add it under Redirect URLs.
 5. Authentication > Providers > Email: keep "Confirm email" ON.
@@ -20,7 +22,7 @@ Custom domain later: Settings > Pages > Custom domain.
 2. SQL Editor, replace the email:
 ```sql
 insert into user_roles (user_id, role)
-select id, 'super_admin' from auth.users where email = 'OWNER@EXAMPLE.COM';
+select id, $$super_admin$$::app_role from auth.users where email = $$owner@example.com$$;
 ```
 3. Log in at `#admin-login`. The Admin editor now saves to the database. Change roles later the same way (only super_admin can).
 

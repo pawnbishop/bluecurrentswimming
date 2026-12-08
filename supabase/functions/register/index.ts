@@ -7,10 +7,12 @@ const DISP = ["mailinator.com","tempmail.com","10minutemail.com","guerrillamail.
 
 function nameErr(n: string): string {
   n = n.trim().replace(/\s+/g, " ");
-  if (!/^[A-Za-z]+(?:['’-][A-Za-z]+)*(?: [A-Za-z]+(?:['’-][A-Za-z]+)*)+$/.test(n)) return "Enter your first and last name using letters only.";
+  if (!/^[A-Za-z]+(?:['’-][A-Za-z]+)*(?: (?:[A-Za-z]\.?|[A-Za-z]+(?:['’-][A-Za-z]+)*))+$/.test(n)) return "Enter your first and last name using letters only.";
   if (n.length < 5 || n.length > 60) return "That name length looks wrong.";
-  for (const p of n.split(" ")) if (p.length < 2 || !/[aeiouy]/i.test(p)) return "Please enter your real name.";
-  if (/(.)\1{2,}/i.test(n) || /qwert|asdf|zxcv|hjkl|test|fake/i.test(n)) return "Please enter your real name.";
+  const long = n.replace(/\./g, "").split(" ").filter((x) => x.length >= 2);
+  if (long.length < 2) return "Enter your first and last name.";
+  for (const p of long) if (!/[aeiouy]/i.test(p)) return "Please enter your real name.";
+  if (/(.)\1{3,}/i.test(n) || /qwert|asdf|zxcv|hjkl|\b(test|testing|fake)\b/i.test(n)) return "Please enter your real name.";
   return "";
 }
 function emailErr(e: string): string {
@@ -41,7 +43,7 @@ Deno.serve(async (req) => {
 
   const phone = normPhone(String(b.phone ?? ""));
   const errors = [nameErr(String(b.full_name ?? "")), emailErr(String(b.email ?? ""))];
-  if (!phone || /(\d)\1{5,}/.test(phone) || /0123456|1234567|2345678|3456789/.test(phone)) errors.push("Enter a valid Kenyan mobile number.");
+  if (!phone || /(\d)\1{6,}/.test(phone)) errors.push("Enter a valid Kenyan mobile number.");
   const pw = String(b.password ?? "");
   if (pw.length < 8 || pw.length > 72 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw)) errors.push("Use a password of 8+ characters with letters and a number.");
   const bad = errors.filter(Boolean);
@@ -61,7 +63,7 @@ Deno.serve(async (req) => {
   const ipHash = await sha256((req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown") + (Deno.env.get("IP_SALT") ?? ""));
   const since = new Date(Date.now() - 3600_000).toISOString();
   const { count } = await svc.from("signup_attempts").select("*", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", since);
-  if ((count ?? 0) >= 5) return json(req, { error: "Too many attempts. Please try again later." }, 429);
+  if ((count ?? 0) >= 15) return json(req, { error: "Too many attempts. Please try again later." }, 429);
   await svc.from("signup_attempts").insert({ ip_hash: ipHash });
 
   const { data: dup } = await svc.from("profiles").select("id").eq("phone", phone).maybeSingle();

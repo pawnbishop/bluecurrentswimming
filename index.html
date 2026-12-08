@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BlueCurrent Movement Club — Swim. Move. Belong.</title>
+<script src="config.js"></script>
+<meta name="description" content="Provisional preview of the BlueCurrent Movement Club public website.">
+<script>try{var t=localStorage.getItem('bc-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#f6f9fb;--surf:#fff;--surf2:#eaf1f6;--ink:#0b1620;--mute:#52667a;--blue:#0a6fb8;--cyan:#0891b2;--line:#d5e1ea;--hero1:#06263d;--hero2:#0a6fb8;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0e12;--surf:#12181e;--surf2:#18212a;--ink:#eef4f8;--mute:#93a6b8;--blue:#3aa0e6;--cyan:#22d3ee;--line:#243241;--hero1:#04121d;--hero2:#0a4a7a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0e12;--surf:#12181e;--surf2:#18212a;--ink:#eef4f8;--mute:#93a6b8;--blue:#3aa0e6;--cyan:#22d3ee;--line:#243241;--hero1:#04121d;--hero2:#0a4a7a;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;padding-top:calc(60px + env(safe-area-inset-top,0px));background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6;transition:background .3s,color .3s;overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{position:fixed;top:0;left:0;right:0;z-index:50;padding-top:env(safe-area-inset-top,0px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;letter-spacing:.2px}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:14px}
+.nav ul a{text-decoration:none;color:var(--mute)}.nav ul a:hover{color:var(--ink)}
+.tools{display:flex;gap:8px;align-items:center}
+button,.btn{font:inherit;cursor:pointer}
+.icon{background:var(--surf);border:1px solid var(--line);color:var(--ink);border-radius:8px;width:38px;height:38px}
+#menuBtn{display:none}
+.btn{display:inline-block;padding:12px 22px;border-radius:8px;background:var(--cyan);color:#041018;font-weight:600;border:0;text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid currentColor;color:inherit}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.hero{position:relative;color:#fff;background:radial-gradient(ellipse at 70% 120%,var(--hero2),transparent 60%),linear-gradient(160deg,var(--hero1),#020a10);padding:96px 0 88px;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:90px;background:repeating-radial-gradient(circle at 50% 160%,transparent 0 22px,rgba(34,211,238,.09) 23px 24px);pointer-events:none}
+.hero h1{font-size:clamp(2.2rem,7vw,4rem);line-height:1.05;margin:0 0 16px;max-width:14ch}
+.hero p{max-width:52ch;color:#c4d6e4;font-size:1.1rem}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.tag{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#22d3ee;margin-bottom:14px}
+.note{font-size:12px;color:#8fb0c8;margin-top:22px}
+section{padding:64px 0}
+section.alt{background:var(--surf2)}
+h2{font-size:clamp(1.5rem,4vw,2.1rem);margin:0 0 10px}
+.lead{color:var(--mute);max-width:60ch;margin:0 0 28px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:20px}
+.card h3{margin:0 0 6px;font-size:1.05rem}
+.card p{margin:0 0 10px;color:var(--mute);font-size:.95rem}
+.pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute);margin:0 6px 6px 0}
+.ph{font-size:12px;color:var(--blue)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chip{background:var(--surf);border:1px solid var(--line);color:var(--ink);padding:8px 16px;border-radius:99px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+details{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--mute);margin:10px 0 0}
+form{display:grid;gap:12px;max-width:520px}
+label{font-size:14px;font-weight:600;display:grid;gap:6px}
+input,textarea,select{font:inherit;padding:11px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surf);color:var(--ink)}
+#formMsg,.formMsg{font-size:14px;color:var(--cyan);min-height:1.4em}
+footer{padding:32px 0;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+
+.wave{position:absolute;left:0;right:0;bottom:0;height:120px;width:200%;opacity:.5;animation:drift 14s linear infinite}
+.wave.b{opacity:.3;animation-duration:22s;animation-direction:reverse;bottom:-10px}
+@keyframes drift{to{transform:translateX(-50%)}}
+.view[hidden]{display:none}
+.crumb{padding:28px 0 0;font-size:14px}.crumb a{color:var(--blue)}
+.facts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:24px 0}
+.facts div{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:14px}
+.facts b{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.ns{color:var(--mute);font-style:italic}
+a.card{display:block;text-decoration:none}a.card:hover{border-color:var(--cyan)}
+.more{color:var(--blue);font-size:14px;font-weight:600}
+.gal{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.tile{aspect-ratio:1;border:0;border-radius:10px;color:#fff;font-size:13px;padding:10px;display:flex;align-items:flex-end;text-align:left;background:linear-gradient(150deg,var(--hero2),var(--hero1))}
+.tile:nth-child(3n){background:linear-gradient(150deg,#0891b2,var(--hero1))}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--surf);color:var(--ink);max-width:min(560px,92vw);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.auth{max-width:440px;margin:0 auto;padding:48px 20px}
+.warn{font-size:13px;color:var(--mute);background:var(--surf2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:14px 0}
+
+.founder{display:grid;gap:28px;grid-template-columns:minmax(0,260px) 1fr;align-items:center}
+.founder img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:12px;border:1px solid var(--line)}
+.role{color:var(--cyan);font-weight:600;margin:0 0 12px}
+.coach{display:flex;gap:14px;align-items:flex-start}
+.coach img{width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:top;flex:none}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;background:#25d366;color:#052e16;font-weight:700;padding:12px 18px;border-radius:99px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.ed{display:grid;gap:12px;max-width:560px;margin-bottom:28px}
+.lv{display:flex;gap:14px;flex-wrap:wrap;font-weight:400}.lv label{display:flex;gap:6px;align-items:center;font-weight:400}
+.rm{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 12px}
+@media (max-width:640px){.founder{grid-template-columns:1fr}.founder img{max-width:260px}}
+.ob{border-color:var(--cyan);color:var(--cyan);margin:0}.ob.closed{border-color:#e5484d;color:#e5484d}
+#ck{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:14px;max-width:640px;margin:auto}
+#ck[hidden]{display:none}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}.formMsg{white-space:pre-line}.pol h3{margin:24px 0 6px}.pol p{color:var(--mute);margin:0 0 8px;max-width:70ch}
+.cons{flex-direction:row;display:flex;gap:8px;font-weight:400;align-items:flex-start}
+@media (max-width:1020px){#menuBtn{display:inline-block}.nav ul{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:var(--bg);padding:16px 20px;border-bottom:1px solid var(--line);max-height:calc(100vh - 70px);overflow:auto}.nav ul.open{display:flex}}@media (max-width:760px){.hero{padding:64px 0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="logo" href="#top" aria-label="BlueCurrent home"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="none" stroke="var(--cyan)" stroke-width="2"/><path d="M4 18c4-5 7 5 12 0s8 5 12 0" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round"/></svg>BlueCurrent</a>
+<nav aria-label="Main"><ul id="menu"><li><a href="#swimming">Swimming</a></li><li><a href="#fitness">Fitness</a></li><li><a href="#finder">Programmes</a></li><li><a href="#gallery">Gallery</a></li><li><a href="#resources">Resources</a></li><li><a href="#events">Events</a></li><li><a href="#faq">FAQ</a></li><li><a href="#about">Coaches</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+<div class="tools"><a class="btn ghost" href="#login" style="padding:7px 14px;font-size:14px">Log in</a><button class="icon" id="theme" aria-label="Toggle light and dark theme">◐</button><button class="icon" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button></div>
+</div></header>
+
+<main id="top"><div class="view" id="v-home">
+<div class="hero"><div class="wrap">
+<div class="tag">Juja &amp; surrounding areas · <span class="ob pill"></span></div>
+<h1>Swim. Move. Belong.</h1>
+<p>Structured swimming programmes, fitness coaching and a welcoming community, led by Coach Martin Muturi. Beginners and experienced swimmers are both welcome.</p>
+<div class="cta"><a class="btn" href="#finder">Find your programme</a></div>
+<svg class="wave" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60Q150 20 300 60T600 60T900 60T1200 60V120H0Z" fill="#22d3ee"/></svg><svg class="wave b" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70Q150 30 300 70T600 70T900 70T1200 70V120H0Z" fill="#0a6fb8"/></svg>
+<div class="note">Preview: animated water stands in for the hero video. The video, poster and text will be editable from the admin dashboard once the backend is connected.</div>
+</div></div>
+
+<section id="about"><div class="wrap">
+<div class="founder"><img id="fphoto" alt="" width="260" height="325"><div><div class="tag" style="color:var(--cyan)">Founder &amp; head coach</div><h2 id="fname"></h2><p class="role" id="frole"></p><p class="lead" id="fbio" style="margin-bottom:18px"></p></div></div>
+<h2 style="margin-top:56px">Our coaches</h2><p class="lead">Coaches are assigned to skill levels. Select a level in the programme finder to see who trains it.</p>
+<div class="grid" id="clist"></div>
+</div></section>
+
+<section class="alt" id="swimming"><div class="wrap">
+<h2>Swimming</h2>
+<p class="lead">Our flagship service, offered as group or private lessons.</p>
+<div class="grid">
+<div class="card"><h3>Beginner</h3><p>Water confidence, floating, breathing and basic strokes.</p></div>
+<div class="card"><h3>Intermediate</h3><p>Stroke refinement, endurance and technique.</p></div>
+<div class="card"><h3>Advanced</h3><p>Efficiency, conditioning and performance focus.</p></div>
+<div class="card"><h3>Private lessons</h3><p>One-to-one coaching at your pace.</p></div>
+</div></div></section>
+
+<section id="fitness"><div class="wrap">
+<h2>Fitness, coaching &amp; nutrition</h2>
+<p class="lead">Standalone monthly packages, just like our swimming programmes. Combine a swimming programme with a fitness or nutrition package for a bundle discount. Wellness content is educational only, not medical advice.</p>
+<div class="grid" id="fitgrid"></div>
+<div class="card" style="margin-top:16px;border-color:var(--cyan)"><h3>Swim + Fitness/Nutrition bundle</h3><p>Subscribe to a swimming programme and a fitness or nutrition package together and receive a discount. The rate is set by the owner in the admin dashboard.</p><span class="pill" id="bpill">Discount: not yet supplied</span></div>
+</div></section>
+
+<section class="alt" id="finder"><div class="wrap">
+<h2>Programme finder</h2>
+<p class="lead">Choose a level to see matching programmes. Prices, venues and schedules are placeholders until the owner supplies them.</p>
+<div class="chips" role="group" aria-label="Filter by level">
+<button class="chip" aria-pressed="true" data-f="all">All</button>
+<button class="chip" aria-pressed="false" data-f="Beginner">Beginner</button>
+<button class="chip" aria-pressed="false" data-f="Intermediate">Intermediate</button>
+<button class="chip" aria-pressed="false" data-f="Advanced">Advanced</button>
+<button class="chip" aria-pressed="false" data-f="Fitness">Fitness &amp; nutrition</button>
+</div>
+<div class="grid" id="progs"></div>
+<div class="warn" id="strip"></div><p id="empty" class="lead" hidden>No programmes match this level yet.</p>
+</div></section>
+
+<section id="programmes"><div class="wrap">
+<h2>How it works</h2>
+<p class="lead">Browsing and enquiring never require an account.</p>
+<div class="grid">
+<div class="card"><h3>1. Explore</h3><p>Browse programmes and events freely.</p></div>
+<div class="card"><h3>2. Register</h3><p>Create an account and verify your contact details.</p></div>
+<div class="card"><h3>3. Book &amp; pay</h3><p>Pick a session and pay by M-Pesa. Confirmed only after verified payment.</p></div>
+<div class="card"><h3>4. Show up</h3><p>Track bookings, receipts and announcements in your portal.</p></div>
+</div></div></section>
+
+<section class="alt" id="events"><div class="wrap"><h2>Upcoming events</h2><p class="lead">Events published by the club appear here automatically. Times are Nairobi time.</p><div class="grid" id="evgrid"></div></div></section>
+
+<section id="reviews"><div class="wrap">
+<h2>Member reviews</h2>
+<div class="card"><h3>Reviews will appear after moderation</h3><p>Only verified members with a completed booking can review, and every review is approved before publication. No sample testimonials are shown.</p></div>
+</div></section>
+
+<section class="alt" id="faq"><div class="wrap">
+<h2>FAQ</h2>
+<details><summary>Do I need an account to view programmes?</summary><p>No. You only need one to book, pay and register for events.</p></details>
+<details><summary>I can’t swim. Can I join?</summary><p>Yes. Beginner programmes are designed for first-time swimmers.</p></details>
+<details><summary>How do I pay?</summary><p>M-Pesa STK Push. A booking is confirmed only after Safaricom confirms the payment.</p></details>
+<details><summary>Is this a medical service?</summary><p>No. Nutrition and wellness content is general education, not medical advice.</p></details>
+</div></section>
+
+<section id="contact"><div class="wrap"><h2>Contact us on WhatsApp</h2><p class="lead">The fastest way to reach BlueCurrent. Tap to start a chat; your message opens ready to send.</p>
+<div class="grid"><div class="card"><h3>WhatsApp</h3><p class="ob pill" style="margin-bottom:10px"></p><p id="onl" class="lead" style="font-size:.95rem" hidden>Our venue is closed right now, but you can still browse programmes, create an account and message us on WhatsApp. We reply as soon as we can.</p><p class="waNum" style="font-size:1.3rem;color:var(--ink)"></p><a class="btn wa" href="#">Start chat</a></div><div class="card"><h3>Email, address &amp; hours</h3><div id="cinfo"></div></div></div></div></section>
+</div>
+<div class="view" id="v-prog" hidden><div class="wrap"><div class="crumb"><a href="#finder">← All programmes</a></div><div id="pd"></div></div></div>
+<div class="view" id="v-gallery" hidden><section><div class="wrap"><h2>Gallery</h2><p class="lead">Photos published by the club appear here.</p><div class="chips" id="gc"></div><div class="gal" id="gg"></div></div></section></div>
+<div class="view" id="v-login" hidden><div class="auth"><h2>Member log in</h2><form id="lf" data-k="login"><label>Email<input type="email" autocomplete="email" required></label><label>Password<input type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Log in</button><div class="formMsg" role="status"></div></form><p><a href="#register">Create an account</a> · <a href="#admin-login">Staff log in</a></p><div class="warn">Preview: no authentication exists yet. Real login, email verification and password reset arrive with the Supabase backend.</div></div></div>
+<div class="view" id="v-register" hidden><div class="auth"><h2>Create account</h2><form id="rf" data-k="register" novalidate><label>Full name (first and last)<input id="r-n" autocomplete="name" maxlength="60" required></label><label>Email<input id="r-e" type="email" autocomplete="email" maxlength="80" required></label><label>Phone (Kenya)<input id="r-p" type="tel" autocomplete="tel" placeholder="07XX XXX XXX" maxlength="16" required></label><label>Password (8+ characters, letters and a number)<input id="r-w" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label><div class="hp" aria-hidden="true"><label>Leave this empty<input id="r-h" name="bc_hp_x" type="text" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore="true"></label></div><label class="cons"><input id="r-c" type="checkbox" required> <span>I have read and accept the <a href="#policy-terms">Terms</a>, <a href="#policy-privacy">Privacy Policy</a> and <a href="#policy-safety">Injury &amp; safety consent</a>.</span></label><button class="btn" type="submit">Register</button><div class="formMsg" id="r-m" role="status"></div></form><p><a href="#login">Already a member? Log in</a></p><div class="warn">Preview only: nothing is stored. Email and phone verification will be enforced on the server.</div></div></div>
+<div class="view" id="v-admin" hidden><div class="auth"><h2>Staff log in</h2><form data-k="admin"><label>Staff email<input type="email" required></label><label>Password<input type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Log in</button><div class="formMsg" role="status"></div></form><p><a class="btn ghost" href="#admin-editor">Open preview editor (demo)</a></p><div class="warn">Admin accounts are never self-registered. They are provisioned by a super administrator, with role checks enforced on the server and in the database.</div></div></div>
+<div class="view" id="v-editor" hidden><section><div class="wrap"><h2>Admin editor (demo)</h2>
+<div class="warn">Demo only: edits update this page live but live in memory and reset on reload. In the real build, only signed-in admins can edit and changes save to the database.</div>
+<h3>Contact details</h3><div class="ed"><label>Email<input id="i-email" maxlength="80" inputmode="email"></label><label>Address / location<input id="i-addr" maxlength="120"></label><label>Opening hours<input id="i-hours" maxlength="120" placeholder="e.g. Mon-Sat 6am-8pm"></label><button class="btn" id="i-save">Save contact details</button><div class="formMsg" id="i-msg" role="status"></div></div>
+<h3>Events</h3><div class="ed"><label>Title<input id="ev-title" maxlength="80"></label><label>Date and time (Nairobi)<input id="ev-when" type="datetime-local"></label><label>Venue<input id="ev-venue" maxlength="80"></label><label>Description<textarea id="ev-desc" rows="3" maxlength="600"></textarea></label><label>Price (KES, blank if not set)<input id="ev-price" inputmode="numeric"></label><label class="cons"><input type="checkbox" id="ev-pub" checked> <span>Published</span></label><button class="btn" id="ev-save">Save event</button><div class="formMsg" id="ev-msg" role="status"></div></div><div id="evlist" class="grid"></div>
+<h3>Gallery</h3><div class="ed"><label>Photo (JPG, PNG or WebP)<input id="g-file" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Caption<input id="g-cap" maxlength="160"></label><label>Alt text (describe the photo for screen readers)<input id="g-alt" maxlength="200"></label><label>Category<select id="g-cat"><option>Swimming</option><option>Fitness</option><option>Events</option></select></label><label class="cons"><input type="checkbox" id="g-pub" checked> <span>Published (only with consent of anyone identifiable, and a guardian for children)</span></label><button class="btn" id="g-add">Add photo</button><div class="formMsg" id="g-msg" role="status"></div></div><div id="glist" class="grid"></div>
+<h3>Open / closed status</h3><div class="ed"><label class="cons"><input type="checkbox" id="e-open"> <span>Physical venue is open now (untick when closed; the site then tells visitors we are still reachable online)</span></label></div><h3>Founder profile</h3><div class="ed"><label>Name<input id="e-name"></label><label>Title<input id="e-role"></label><label>Bio<textarea id="e-bio" rows="4"></textarea></label><label>Portrait photo<input id="e-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><label>WhatsApp number<input id="e-wa" inputmode="tel" placeholder="07XX XXX XXX"></label><button class="btn" id="e-save">Save changes</button><div class="formMsg" id="e-msg" role="status"></div></div>
+<h3>Add a coach</h3><div class="ed"><label>Name<input id="c-name"></label><label>Title<input id="c-role" placeholder="e.g. Swimming coach"></label><label>Short bio<textarea id="c-bio" rows="3"></textarea></label><div class="lv"><span>Trains:</span><label><input type="checkbox" value="Beginner">Beginner</label><label><input type="checkbox" value="Intermediate">Intermediate</label><label><input type="checkbox" value="Advanced">Advanced</label></div><label>Photo (optional)<input id="c-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="btn" id="c-add">Add coach</button><div class="formMsg" id="c-msg" role="status"></div></div>
+<h3>Programmes &amp; packages</h3><div class="ed"><label>Name<input id="k-name" maxlength="60"></label><label>Type<select id="k-cat"><option value="swim">Swimming programme</option><option value="fit">Fitness package</option><option value="nut">Nutrition subscription</option></select></label><label>Level (swimming only)<select id="k-lvl"><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>All levels</option></select></label><label>Format<input id="k-fmt" placeholder="e.g. Group lessons" maxlength="40"></label><label>Description<textarea id="k-desc" rows="3" maxlength="400"></textarea></label><label>Price (KES)<input id="k-price" inputmode="numeric"></label><label>Subscription months (fitness / nutrition)<input id="k-months" inputmode="numeric"></label><label class="cons"><input type="checkbox" id="k-pub" checked> <span>Published</span></label><button class="btn" id="k-save">Save package</button><div class="formMsg" id="k-msg" role="status"></div></div><div id="klist" class="grid"></div>
+<h3>Bundle discount</h3><div class="ed"><label>Discount when a member takes swimming plus fitness or nutrition (%)<input id="b-pct" inputmode="numeric"></label><button class="btn" id="b-save">Save discount</button><div class="formMsg" id="b-msg" role="status"></div></div>
+<h3>Member resources: add a social post</h3><div class="ed"><label>Platform<select id="p-plat"><option>TikTok</option><option>Instagram</option><option>YouTube</option></select></label><label>Title<input id="p-title"></label><label>Posted by (optional)<input id="p-by"></label><label>Link (https)<input id="p-url" inputmode="url"></label><button class="btn" id="p-add">Add post</button><div class="formMsg" id="p-msg" role="status"></div></div><div id="plist" class="grid"></div>
+<h3>Current coaches</h3><div id="elist" class="grid"></div></div></section></div>
+
+<div class="view" id="v-policy" hidden><section class="pol"><div class="wrap" id="pol"></div></section></div>
+<div class="view" id="v-resources" hidden><section><div class="wrap" id="rs"></div></section></div>
+<div id="ck"><span>We use essential browser storage only (theme and, later, login). <a href="#policy-cookies">Cookie policy</a></span><button class="btn" id="ckb" style="padding:8px 16px">OK</button></div>
+<dialog id="lb"><img id="lbi" alt="" style="max-width:100%;border-radius:8px;display:none"><h3 id="lbt"></h3><p id="lbp"></p><button class="btn ghost" id="lbc">Close</button></dialog>
+</main>
+
+<footer><div class="wrap"><a href="#gallery">Gallery</a> · <a href="#login">Member log in</a> · <a href="#admin-login">Staff</a><br><a href="#policy-privacy">Privacy</a> · <a href="#policy-data">Data we collect</a> · <a href="#policy-terms">Terms</a> · <a href="#policy-safety">Injury &amp; safety consent</a> · <a href="#policy-cookies">Cookies</a><br>© BlueCurrent Movement Club (provisional name). Policies, privacy notice and terms are pending owner review.</div></footer>
+
+<script>
+
+var NS='Not yet supplied';
+var P=[
+{s:'learn-to-swim',cat:'swim',n:'Learn to Swim',l:'Beginner',t:'Group lessons',d:'A first course for people new to the water: comfort, floating, breathing and basic strokes.'},
+{s:'water-confidence',cat:'swim',n:'Water Confidence',l:'Beginner',t:'Private lessons',d:'One-to-one sessions for nervous swimmers who want to progress at their own pace.'},
+{s:'stroke-technique',cat:'swim',n:'Stroke Technique',l:'Intermediate',t:'Group lessons',d:'Refine freestyle, backstroke and breaststroke with focused technique work.'},
+{s:'endurance-swim',cat:'swim',n:'Endurance Swim',l:'Intermediate',t:'Group sessions',d:'Build stamina and pacing through structured lap sessions.'},
+{s:'performance-squad',cat:'swim',n:'Performance Squad',l:'Advanced',t:'Group sessions',d:'Training for confident swimmers chasing efficiency and speed.'},
+{s:'swim-conditioning',cat:'swim',n:'Swim Conditioning',l:'All levels',t:'Fitness',d:'Strength and mobility work that supports your swimming and general fitness.'},
+{s:'personal-training',cat:'fit',n:'Personal Training',l:'All levels',t:'Fitness package',d:'One-to-one gym coaching built around your goals.'},
+{s:'group-fitness',cat:'fit',n:'Group Fitness',l:'All levels',t:'Fitness package',d:'Energetic coached sessions with the community.'},
+{s:'strength-conditioning',cat:'fit',n:'Strength & Conditioning',l:'All levels',t:'Fitness package',d:'Progressive strength and conditioning training.'},
+{s:'mobility-training',cat:'fit',n:'Mobility Training',l:'All levels',t:'Fitness package',d:'Improve range of movement in and out of the water.'},
+{s:'nutrition-meal-plan',cat:'nut',n:'Nutrition & Meal Plan',l:'All levels',t:'Nutrition subscription',d:'A coached meal plan and general nutrition education, billed as a monthly subscription.'}
+];
+var PHOTO="assets/founder.jpg";
+var S={wa:'254706920328',f:{name:'Coach Martin Muturi',role:'Founder · Swimming instructor & gym fitness coach',bio:'Coach Martin leads BlueCurrent with 3+ years’ experience teaching swimming and coaching fitness in the gym. Qualifications and a fuller bio will be added by the owner.',photo:PHOTO},c:[],open:false,bundle:0,posts:[],events:[],gallery:[],info:{email:"",address:"",hours:""}};
+var LV=['Beginner','Intermediate','Advanced'],CL='all';
+function wa(t){return 'https://wa.me/'+S.wa+'?text='+encodeURIComponent(t)}
+function disp(){var n='0'+S.wa.slice(3);return n.slice(0,4)+' '+n.slice(4,7)+' '+n.slice(7)}
+function coachesFor(l){var r=[Object.assign({},S.f,{levels:LV})];S.c.forEach(function(c){if(l==='all'||l==='All levels'||l==='Fitness'||c.levels.indexOf(l)>-1)r.push(c)});return r}
+function coachCard(c,ctx){var d=document.createElement('div');d.className='card coach';if(c.photo){var i=document.createElement('img');i.src=c.photo;i.alt=c.name+' portrait';i.loading='lazy';d.appendChild(i)}var w=document.createElement('div'),h=document.createElement('h3'),r=document.createElement('p');h.textContent=c.name;r.textContent=c.role;w.append(h,r);if(c.bio){var b=document.createElement('p');b.textContent=c.bio;w.appendChild(b)}d.appendChild(w);return d}
+function strip(){var e=document.getElementById('strip');if(!e)return;e.textContent=(CL==='all'?'All coaches: ':'Coaches for '+CL+': ')+coachesFor(CL).map(function(c){return c.name}).join(', ')}
+function renderSite(){var f=S.f,g=function(i){return document.getElementById(i)};g('fname').textContent=f.name;g('frole').textContent=f.role;g('fbio').textContent=f.bio;var im=g('fphoto');im.src=f.photo;im.alt=f.name+' portrait';
+var cl=g('clist');cl.innerHTML='';if(!S.c.length){var n=document.createElement('p');n.className='ns';n.textContent='More coaches will be introduced here as the club grows.';cl.appendChild(n)}S.c.forEach(function(c){cl.appendChild(coachCard(c))});
+document.querySelectorAll('a.wa').forEach(function(a){a.href=wa('Hello BlueCurrent, I would like to know more about your programmes.')});document.querySelectorAll('.waNum').forEach(function(e){e.textContent=disp()});strip();
+var el=g('elist');el.innerHTML='';S.c.forEach(function(c,i){var d=document.createElement('div');d.className='card';var h=document.createElement('h3');h.textContent=c.name+' · '+c.levels.join(', ');var b=document.createElement('button');b.className='rm';b.textContent='Remove';b.onclick=function(){S.c.splice(i,1);renderSite()};d.append(h,b);el.appendChild(d)});if(!S.c.length){el.innerHTML='<p class="ns">No extra coaches yet.</p>'}
+var fg=g('fitgrid');fg.innerHTML='';P.forEach(function(p){if(p.cat==='swim'||p.pub===false)return;var a=document.createElement('a');a.className='card';a.href='#programme-'+p.s;var h=document.createElement('h3');h.textContent=p.n;var q=document.createElement('p');q.textContent=p.d;var x=document.createElement('span');x.className='pill';x.textContent=p.cat==='nut'?'Monthly subscription':'Monthly package';var m=document.createElement('div');m.className='more';m.textContent='View details →';a.append(h,q,x,m);fg.appendChild(a)});
+g('onl').hidden=S.open;document.querySelectorAll('.ob').forEach(function(e){e.textContent=S.open?'Open now':'Venue closed now · still reachable online';e.classList.toggle('closed',!S.open)});
+g('bpill').textContent=S.bundle?'Discount: '+S.bundle+'% off when you take both':'Discount: not yet supplied';render(CL);
+renderExtras();var kl=g('klist');kl.innerHTML='';P.forEach(function(p,i){var d=document.createElement('div');d.className='card';var h=document.createElement('h3');h.textContent=p.n;var q=document.createElement('p');q.textContent=CATN[p.cat]+' · '+(p.price?'KES '+Number(p.price).toLocaleString('en-KE'):'price not set')+(p.months?' · '+p.months+' mo':'')+' · '+(p.pub===false?'Unpublished':'Published');
+var e=document.createElement('button');e.className='rm';e.textContent='Edit';e.onclick=function(){KI=i;g('k-name').value=p.n;g('k-cat').value=p.cat;g('k-lvl').value=p.l;g('k-fmt').value=p.t;g('k-desc').value=p.d;g('k-price').value=p.price||'';g('k-months').value=p.months||'';g('k-pub').checked=p.pub!==false;g('k-msg').textContent='Editing '+p.n+'. Change fields and press Save package.'};
+var u=document.createElement('button');u.className='rm';u.textContent=p.pub===false?'Publish':'Unpublish';u.onclick=function(){p.pub=p.pub===false;renderSite()};
+var x=document.createElement('button');x.className='rm';x.textContent='Delete';x.onclick=function(){if(x.dataset.c){P.splice(i,1);renderSite()}else{x.dataset.c=1;x.textContent='Tap again to confirm'}};
+d.append(h,q,e,u,x);kl.appendChild(d)});
+var pl=g('plist');pl.innerHTML='';S.posts.forEach(function(p,i){var d=document.createElement('div');d.className='card';var h=document.createElement('h3');h.textContent=p.plat+': '+p.title;var b=document.createElement('button');b.className='rm';b.textContent='Remove';b.onclick=function(){S.posts.splice(i,1);renderSite()};d.append(h,b);pl.appendChild(d)});
+if(!g('v-resources').hidden)showRes();
+if(!g('v-prog').hidden)showProg(location.hash.slice(10))}
+function readImg(inp,cb,mx){var f=inp.files&&inp.files[0];if(!f)return cb(null);if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>5e6)return cb(false);var r=new FileReader();r.onload=function(){var i=new Image();i.onload=function(){var k=Math.min(1,(mx||600)/i.width),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8))};i.onerror=function(){cb(false)};i.src=r.result};r.readAsDataURL(f)}
+function normWa(v){var d=v.replace(/\D/g,'');if(d.indexOf('0')===0)d='254'+d.slice(1);return /^254\d{9}$/.test(d)?d:null}
+var box=document.getElementById('progs'),empty=document.getElementById('empty');
+function render(f){CL=f;strip();box.innerHTML='';var c=0;P.forEach(function(p){if(p.pub===false)return;if(f==='Fitness'){if(p.cat==='swim')return}else if(f!=='all'&&(p.cat!=='swim'||(p.l!==f&&p.l!=='All levels')))return;c++;var a=document.createElement('a');a.className='card';a.href='#programme-'+p.s;
+var h=document.createElement('h3');h.textContent=p.n;var q=document.createElement('p');q.textContent=p.d;
+var x=document.createElement('span');x.className='pill';x.textContent=p.l;var y=document.createElement('span');y.className='pill';y.textContent=p.t;var m=document.createElement('div');m.className='more';m.textContent='View details →';
+a.append(h,q,x,y,m);box.appendChild(a)});empty.hidden=c>0}
+render('all');
+function showProg(slug){var p=P.filter(function(x){return x.s===slug&&x.pub!==false})[0],el=document.getElementById('pd');el.innerHTML='';
+if(!p){el.innerHTML='<section><h2>Programme not found</h2><p class="lead"><a href="#finder">Back to programmes</a></p></section>';return}
+document.title=p.n+' — BlueCurrent';
+var sec=document.createElement('section'),h=document.createElement('h2');h.textContent=p.n;var d=document.createElement('p');d.className='lead';d.textContent=p.d;sec.append(h,d);
+var f=document.createElement('div');f.className='facts';
+(p.cat==='swim'?[['Level',p.l],['Format',p.t],['Coach',NS],['Duration',NS],['Schedule',NS],['Venue',NS],['Price',p.price?'KES '+Number(p.price).toLocaleString('en-KE'):NS],['Spaces left',NS]]:[['Format',p.t],['Coach',NS],['Billing',p.months?p.months+(p.months>1?' months':' month')+' subscription':'Monthly subscription, months set by admin'],['Price',p.price?'KES '+Number(p.price).toLocaleString('en-KE'):NS]]).forEach(function(r){var c=document.createElement('div'),b=document.createElement('b'),v=document.createElement('span');b.textContent=r[0];v.textContent=r[1];if(r[1]===NS)v.className='ns';c.append(b,v);f.appendChild(c)});
+sec.appendChild(f);
+var g=document.createElement('div');g.className='grid';
+(p.cat==='nut'?[['What you get','A meal plan and coaching guidance billed as a subscription. Contents are set by the coach.'],['Important','General wellness education only, not medical advice. If you have a medical condition, speak to a doctor first.']]:[['What to bring','Swimwear, a towel, a water bottle and goggles if you have them. Final list to be confirmed by the coach.'],['Safety','Safety guidance will be confirmed by Coach Martin and reviewed by the owner before publication.']]).forEach(function(r){var c=document.createElement('div');c.className='card';var t=document.createElement('h3'),pp=document.createElement('p');t.textContent=r[0];pp.textContent=r[1];c.append(t,pp);g.appendChild(c)});
+sec.appendChild(g);
+var ch=document.createElement('h3');ch.textContent='Your coaches';ch.style.margin='28px 0 12px';var cg=document.createElement('div');cg.className='grid';coachesFor(p.l).forEach(function(c){cg.appendChild(coachCard(c,p.n))});sec.append(ch,cg);var bd=document.createElement('div');bd.className='warn';bd.textContent='Bundle offer: subscribe to a swimming programme together with a fitness or nutrition package for a discount. The rate is set by the owner.';sec.appendChild(bd);var cta=document.createElement('div');cta.className='cta';cta.innerHTML='<a class="btn" href="#register">'+(p.cat==='swim'?'Book this programme':'Subscribe to this package')+'</a>';var en=document.createElement('a');en.className='btn ghost';en.href=wa('Hello, I would like to enquire about the '+p.n+' programme.');en.textContent='Enquire on WhatsApp';cta.appendChild(en);sec.appendChild(cta);
+var n=document.createElement('div');n.className='warn';n.textContent='Preview: booking and payment need the backend. Details marked “Not yet supplied” are edited by admins in the dashboard.';sec.appendChild(n);el.appendChild(sec)}
+var G=[['Swimming','Lane training'],['Swimming','Beginner lesson'],['Fitness','Group session'],['Events','Community swim'],['Swimming','Technique drill'],['Fitness','Strength block'],['Events','Fitness challenge'],['Swimming','Poolside coaching']];
+var gf='All',gc=document.getElementById('gc'),gg=document.getElementById('gg'),lb=document.getElementById('lb');
+function gal(){gc.innerHTML='';['All','Swimming','Fitness','Events'].forEach(function(c){var b=document.createElement('button');b.className='chip';b.textContent=c;b.setAttribute('aria-pressed',c===gf);b.onclick=function(){gf=c;gal()};gc.appendChild(b)});
+gg.innerHTML='';var live=!!window.BC_LIVE;
+if(!S.gallery.length){if(live){gg.innerHTML='<p class="ns">No photos published yet.</p>';return}
+G.forEach(function(i){if(gf!=='All'&&i[0]!==gf)return;var b=document.createElement('button');b.className='tile';b.textContent=i[1]+' · '+i[0];b.onclick=function(){document.getElementById('lbi').style.display='none';document.getElementById('lbt').textContent=i[1];document.getElementById('lbp').textContent='Preview placeholder.';lb.showModal()};gg.appendChild(b)});return}
+S.gallery.filter(function(i){return i.pub!==false&&(gf==='All'||i.cat===gf)}).forEach(function(i){var b=document.createElement('button');b.className='tile';b.style.padding='0';b.style.overflow='hidden';var im=document.createElement('img');im.src=i.url;im.alt=i.alt||i.caption||'';im.loading='lazy';im.style.cssText='width:100%;height:100%;object-fit:cover';b.appendChild(im);b.onclick=function(){var l=document.getElementById('lbi');l.src=i.url;l.alt=i.alt||'';l.style.display='block';document.getElementById('lbt').textContent=i.caption||'';document.getElementById('lbp').textContent=i.cat;lb.showModal()};gg.appendChild(b)})}
+document.getElementById('lbc').onclick=function(){lb.close()};
+var V=['home','prog','gallery','login','register','admin','editor','policy','resources'];
+function route(){var h=location.hash.slice(1),v='home';document.title='BlueCurrent Movement Club — Swim. Move. Belong.';
+if(h.indexOf('programme-')===0){v='prog';showProg(h.slice(10))}else if(h==='gallery'){v='gallery';gal()}else if(h==='login'||h==='register'){v=h}else if(h.indexOf('policy-')===0){v='policy';showPolicy(h.slice(7))}else if(h==='resources'){v='resources';showRes()}else if(h==='admin-login'){v='admin'}else if(h==='admin-editor'){v='editor';fillEd()}
+V.forEach(function(x){document.getElementById('v-'+x).hidden=x!==v});
+if(v==='home'&&h&&document.getElementById(h))document.getElementById(h).scrollIntoView();else window.scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+document.querySelectorAll('form[data-k]:not([data-k="register"])').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();f.querySelector('.formMsg').textContent='Preview only: no account system is connected yet, so nothing was submitted.'})});
+document.querySelectorAll('#finder .chip').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('#finder .chip').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');render(b.dataset.f)})});
+var root=document.documentElement;
+document.getElementById('theme').addEventListener('click',function(){var dark=root.getAttribute('data-theme')?root.getAttribute('data-theme')==='dark':matchMedia('(prefers-color-scheme:dark)').matches;var n=dark?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('bc-theme',n)}catch(e){}});
+var mb=document.getElementById('menuBtn'),mn=document.getElementById('menu');
+mb.addEventListener('click',function(){var o=mn.classList.toggle('open');mb.setAttribute('aria-expanded',o)});
+mn.addEventListener('click',function(){mn.classList.remove('open');mb.setAttribute('aria-expanded','false')});
+function fillEd(){var g=function(i){return document.getElementById(i)};g('e-name').value=S.f.name;g('e-role').value=S.f.role;g('e-bio').value=S.f.bio;g('e-wa').value=disp();g('e-open').checked=S.open;g('i-email').value=S.info.email;g('i-addr').value=S.info.address;g('i-hours').value=S.info.hours;g('b-pct').value=S.bundle||''}
+document.getElementById('e-save').onclick=function(){var g=function(i){return document.getElementById(i)},m=g('e-msg'),w=normWa(g('e-wa').value);if(!g('e-name').value.trim()||!w){m.textContent='Enter a name and a valid Kenyan number (07XX XXX XXX).';return}
+readImg(g('e-photo'),function(p){if(p===false){m.textContent='Photo must be JPG, PNG or WebP under 5 MB.';return}S.f.name=g('e-name').value.trim();S.f.role=g('e-role').value.trim();S.f.bio=g('e-bio').value.trim();S.wa=w;if(p)S.f.photo=p;renderSite();m.textContent='Saved to this preview session. Open the home page to see it.'})};
+document.getElementById('c-add').onclick=function(){var g=function(i){return document.getElementById(i)},m=g('c-msg'),lv=[].map.call(document.querySelectorAll('.lv input:checked'),function(x){return x.value});if(!g('c-name').value.trim()||!lv.length){m.textContent='Enter a name and tick at least one level.';return}
+readImg(g('c-photo'),function(p){if(p===false){m.textContent='Photo must be JPG, PNG or WebP under 5 MB.';return}S.c.push({name:g('c-name').value.trim(),role:g('c-role').value.trim()||'Coach',bio:g('c-bio').value.trim(),levels:lv,photo:p||''});['c-name','c-role','c-bio','c-photo'].forEach(function(i){g(i).value=''});document.querySelectorAll('.lv input').forEach(function(x){x.checked=false});renderSite();m.textContent='Coach added. They now appear on matching levels.'})};
+document.getElementById('e-open').onchange=function(){S.open=this.checked;renderSite()};
+var HOSTS={TikTok:['tiktok.com'],Instagram:['instagram.com'],YouTube:['youtube.com','youtu.be']};
+document.getElementById('p-add').onclick=function(){var g=function(i){return document.getElementById(i)},m=g('p-msg'),pl=g('p-plat').value,u;try{u=new URL(g('p-url').value.trim())}catch(e){u=null}
+var ok=u&&u.protocol==='https:'&&HOSTS[pl].some(function(h){return u.hostname===h||u.hostname.endsWith('.'+h)});
+if(!g('p-title').value.trim()||!ok){m.textContent='Enter a title and a valid https link on the chosen platform.';return}
+S.posts.push({plat:pl,title:g('p-title').value.trim(),by:g('p-by').value.trim(),url:u.href});['p-title','p-by','p-url'].forEach(function(i){g(i).value=''});renderSite();m.textContent='Post added to the member resources page.'};
+var MEM=false;
+function showRes(){var el=document.getElementById('rs');el.innerHTML='';var h=document.createElement('h2');h.textContent='Member resources';el.appendChild(h);
+if(!MEM){var p=document.createElement('p');p.className='lead';p.textContent='Coaches’ TikTok, Instagram and YouTube posts are available to signed-in members.';var a=document.createElement('a');a.className='btn';a.href='#login';a.textContent='Log in';var b=document.createElement('button');b.className='btn ghost';b.style.marginLeft='10px';b.textContent='Preview as signed-in member (demo)';b.onclick=function(){MEM=true;showRes()};var w=document.createElement('div');w.className='warn';w.textContent='Demo: in the real build this page checks your login on the server, so non-members never receive the content.';el.append.apply(el,window.BC_LIVE?[p,a]:[p,a,b,w]);return}
+var p2=document.createElement('p');p2.className='lead';p2.textContent='Latest posts from our coaches. Links open on the original platform.';el.appendChild(p2);var gr=document.createElement('div');gr.className='grid';
+if(!S.posts.length){var n=document.createElement('p');n.className='ns';n.textContent='No posts yet. Admins add them from the dashboard.';gr.appendChild(n)}
+S.posts.forEach(function(p){var c=document.createElement('div');c.className='card';var t=document.createElement('h3');t.textContent=p.title;var m=document.createElement('p');m.textContent=p.plat+(p.by?' · '+p.by:'');var a=document.createElement('a');a.className='more';a.href=p.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open on '+p.plat+' →';c.append(t,m,a);gr.appendChild(c)});el.appendChild(gr)}
+var POL={
+privacy:["Privacy Policy",[["Who we are","BlueCurrent Movement Club (provisional name), founded by Coach Martin Muturi, is the controller of the personal data described here. Contact us through the WhatsApp number on the Contact section."],["What this covers","This policy explains how we handle your personal data under Kenya’s Data Protection Act, 2019. The details of what we collect and why are listed on the “Data we collect” page."],["Sharing","We share data only with services needed to run the club, such as Safaricom for M-Pesa payments and our database and hosting providers. We do not sell personal data."],["Your rights","You may ask to access, correct or delete your data, object to certain uses, and withdraw consent. You may also complain to the Office of the Data Protection Commissioner."],["Retention and security","Retention periods will be set by the owner before launch. We use access controls and encryption in transit to protect member records."],["Children","We do not collect children’s data without guardian consent and safeguarding processes in place."]]],
+data:["Information we collect and how we use it",[["Account details","Name, email and phone number. Used to create and secure your account and contact you about bookings."],["Bookings and subscriptions","Programmes, sessions, attendance, and fitness or nutrition subscriptions. Used to run sessions, manage capacity and billing."],["Payments","M-Pesa phone number, transaction reference, amount and status. We never see your M-Pesa PIN. Used to confirm payments and keep financial records."],["Safety information","Swimming ability, injuries or health conditions that you choose to share. Used only to keep you safe in sessions."],["Messages","Enquiries sent via WhatsApp. Used to reply to you."],["Photos and video","Published only with your consent, and with guardian consent for anyone under 18."],["Technical data","Essential browser storage for your theme choice and, once accounts exist, your login session."]]],
+terms:["Terms and Conditions",[["Services","BlueCurrent offers swimming programmes, fitness and coaching packages, nutrition and meal plan subscriptions, and events."],["Accounts","You must give accurate details and keep your login secure. We may suspend accounts that break these terms."],["Bookings and payments","A booking or subscription is confirmed only after payment is verified. Prices are shown on each programme or package page."],["Subscriptions and bundles","Fitness and nutrition packages are billed as subscriptions for the number of months you choose. Members who subscribe to both a swimming programme and a fitness or nutrition package may receive a bundle discount at the rate published by the club."],["Cancellations and refunds","Our cancellation and refund policy is pending owner review and will be published before bookings open."],["Conduct","Follow coach and safety instructions and treat other members with respect."],["Nutrition content","Nutrition and wellness material is general education and not medical advice."],["Liability and law","Nothing here limits liability that cannot be limited by law. These terms are governed by the laws of Kenya."]]],
+safety:["Injury and safety consent",[["Acknowledgement of risk","Swimming and exercise carry a risk of injury. By joining you accept this risk and agree to follow all coach and venue safety instructions."],["Health declaration","You confirm that you will tell your coach about any medical condition, injury or limitation that may affect your participation, and that you are fit to take part or have consulted a doctor."],["Swimming ability","You will accurately describe your swimming ability and stay within the level and areas set by your coach."],["Emergencies","You consent to first aid being given and emergency services being called if needed."],["Minors","Participants under 18 need written consent from a parent or guardian."],["Not medical advice","Coaching, fitness and nutrition guidance does not replace advice from a doctor."]]],
+cookies:["Cookie Policy",[["What we use","Only essential browser storage: your light or dark theme choice, whether you dismissed the cookie notice, and, once accounts exist, a secure login session."],["What we do not use","No advertising or tracking cookies at present. If analytics are added later, we will ask for consent first."],["Third-party content","Embedded videos or social posts from YouTube, TikTok or Instagram may set their own cookies once you interact with them."],["Your choices","You can clear or block storage in your browser settings. Essential features may stop working if you do."]]]};
+function showPolicy(k){var e=document.getElementById('pol'),d=POL[k];e.innerHTML='';if(!d){e.innerHTML='<h2>Page not found</h2>';return}document.title=d[0]+' — BlueCurrent';var h=document.createElement('h2');h.textContent=d[0];var w=document.createElement('div');w.className='warn';w.textContent='Draft pending owner and legal review. Effective date not yet set.';e.append(h,w);d[1].forEach(function(r){var t=document.createElement('h3'),p=document.createElement('p');t.textContent=r[0];p.textContent=r[1];e.append(t,p)})}
+var ck=document.getElementById('ck');try{if(localStorage.getItem('bc-ck'))ck.hidden=true}catch(e){}
+document.getElementById('ckb').onclick=function(){ck.hidden=true;try{localStorage.setItem('bc-ck','1')}catch(e){}};
+var T0=Date.now(),DISP=['mailinator.com','tempmail.com','10minutemail.com','guerrillamail.com','yopmail.com','trashmail.com','sharklasers.com','getnada.com','temp-mail.org','throwaway.email'];
+function nameErr(n){n=n.trim().replace(/\s+/g,' ');if(!/^[A-Za-z]+(?:['’-][A-Za-z]+)*(?: (?:[A-Za-z]\.?|[A-Za-z]+(?:['’-][A-Za-z]+)*))+$/.test(n))return 'Name: enter your first and last name using letters only.';if(n.length<5||n.length>60)return 'Name: that length looks wrong.';var lg=n.replace(/\./g,'').split(' ').filter(function(x){return x.length>=2});if(lg.length<2)return 'Name: enter your first and last name.';for(var i=0;i<lg.length;i++){if(!/[aeiouy]/i.test(lg[i]))return 'Name: please enter your real name.'}if(/(.)\1{3,}/i.test(n)||/qwert|asdf|zxcv|hjkl|\b(test|testing|fake)\b/i.test(n))return 'Name: please enter your real name.';return ''}
+function emailErr(e){e=e.trim().toLowerCase();var m=/^([a-z0-9._%+-]{2,40})@([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})$/.exec(e);if(!m)return 'Email: enter a valid address.';if(DISP.indexOf(m[2])>-1)return 'Email: temporary email services are not accepted.';if(/(.)\1{4,}/.test(m[1]))return 'Email: that address looks invalid.';return ''}
+function phoneErr(p){var n=normPhone(p);if(!n)return 'Phone: enter a valid Kenyan mobile number (07XX, 01XX or +254).';if(/(\d)\1{6,}/.test(n))return 'Phone: that number looks invalid.';return ''}
+function normPhone(p){var d=p.replace(/[\s()-]/g,'');if(/^\+254/.test(d))d=d.slice(1);else if(/^0/.test(d))d='254'+d.slice(1);return /^254[17]\d{8}$/.test(d)?d:null}
+document.getElementById('rf').addEventListener('submit',function(ev){ev.preventDefault();var g=function(i){return document.getElementById(i)},m=g('r-m');if(g('r-h').value){m.textContent='Could not complete registration.';return}
+if(Date.now()-T0<4000){m.textContent='Please take a moment to review the form, then submit again.';return}
+var er=[nameErr(g('r-n').value),emailErr(g('r-e').value),phoneErr(g('r-p').value)];var w=g('r-w').value;if(w.length<8||!/[A-Za-z]/.test(w)||!/\d/.test(w))er.push('Password: use 8+ characters with letters and a number.');if(!g('r-c').checked)er.push('Please accept the terms to continue.');
+er=er.filter(Boolean);if(er.length){m.style.color='#e5484d';m.textContent=er.join('\n');return}
+m.style.color='';m.textContent='Details look valid. Preview only: nothing was sent.\nIn the live system we send a code to your email and an SMS code to +'+normPhone(g('r-p').value)+'. Your account activates only after both are confirmed.'});
+function uid(){return window.crypto&&crypto.randomUUID?crypto.randomUUID():'id'+Date.now()+Math.random().toString(16).slice(2)}
+function nbo(iso){return new Date(iso).toLocaleString('en-KE',{timeZone:'Africa/Nairobi',dateStyle:'medium',timeStyle:'short'})}
+function toLocalInput(iso){return new Date(iso).toLocaleString('sv-SE',{timeZone:'Africa/Nairobi'}).replace(' ','T').slice(0,16)}
+function fromLocalInput(v){return new Date(v+':00+03:00').toISOString()}
+function kes(n){return n?'KES '+Number(n).toLocaleString('en-KE'):'price not set'}
+function two(btn,fn){btn.onclick=function(){if(btn.dataset.c){fn()}else{btn.dataset.c=1;btn.textContent='Tap again to confirm'}}}
+function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var EI=-1;
+function renderExtras(){var g=function(i){return document.getElementById(i)};
+var eg=g('evgrid');eg.innerHTML='';var cut=Date.now()-864e5;
+var up=S.events.filter(function(e){return e.pub!==false&&new Date(e.start).getTime()>=cut}).sort(function(a,b){return new Date(a.start)-new Date(b.start)});
+if(!up.length){var n=mk('div','card');n.append(mk('h3',0,'No upcoming events yet'),mk('p',0,'New events will be listed here.'));eg.appendChild(n)}
+up.forEach(function(e){var c=mk('div','card');var a=mk('a','more','Ask about this event →');a.href=wa('Hello, I would like to join the event: '+e.title);c.append(mk('h3',0,e.title),mk('p',0,nbo(e.start)+(e.venue?' · '+e.venue:'')),mk('p',0,e.desc||''),mk('span','pill',e.price?'KES '+Number(e.price).toLocaleString('en-KE'):'Price not supplied'),a);eg.appendChild(c)});
+var ci=g('cinfo');ci.innerHTML='';[['Email',S.info.email],['Address',S.info.address],['Hours',S.info.hours]].forEach(function(r){ci.appendChild(r[1]?mk('p',0,r[0]+': '+r[1]):mk('p','ns',r[0]+': not yet supplied'))});
+var el=g('evlist');el.innerHTML='';
+S.events.forEach(function(e,i){var d=mk('div','card');var ed=mk('button','rm','Edit');ed.onclick=function(){EI=i;g('ev-title').value=e.title;g('ev-when').value=toLocalInput(e.start);g('ev-venue').value=e.venue||'';g('ev-desc').value=e.desc||'';g('ev-price').value=e.price||'';g('ev-pub').checked=e.pub!==false;g('ev-msg').textContent='Editing. Change fields and press Save event.'};
+var u=mk('button','rm',e.pub===false?'Publish':'Unpublish');u.onclick=function(){e.pub=e.pub===false;renderSite()};var x=mk('button','rm','Delete');two(x,function(){S.events.splice(i,1);renderSite()});
+d.append(mk('h3',0,e.title),mk('p',0,nbo(e.start)+' · '+kes(e.price)+' · '+(e.pub===false?'Unpublished':'Published')),ed,u,x);el.appendChild(d)});
+var gl=g('glist');gl.innerHTML='';
+S.gallery.forEach(function(it,i){var d=mk('div','card');var im=document.createElement('img');im.src=it.url;im.alt=it.alt||'';im.style.cssText='width:100%;max-height:140px;object-fit:cover;border-radius:8px;margin-bottom:8px';var u=mk('button','rm',it.pub===false?'Publish':'Unpublish');u.onclick=function(){it.pub=it.pub===false;renderSite()};var x=mk('button','rm','Remove');two(x,function(){S.gallery.splice(i,1);renderSite()});
+d.append(im,mk('p',0,(it.caption||'(no caption)')+' · '+it.cat+' · '+(it.pub===false?'Unpublished':'Published')),u,x);gl.appendChild(d)});
+if(!g('v-gallery').hidden)gal()}
+document.getElementById('i-save').onclick=function(){var g=function(i){return document.getElementById(i)},m=g('i-msg'),em=g('i-email').value.trim();
+if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){m.textContent='Enter a valid email address.';return}
+S.info={email:em,address:g('i-addr').value.trim(),hours:g('i-hours').value.trim()};renderSite();m.textContent='Saved.'};
+document.getElementById('ev-save').onclick=function(){var g=function(i){return document.getElementById(i)},m=g('ev-msg'),t=g('ev-title').value.trim(),w=g('ev-when').value,pr=g('ev-price').value.trim();
+if(t.length<3||!w){m.textContent='Enter a title (3+ letters) and a date and time.';return}if(pr&&!/^\d{1,7}$/.test(pr)){m.textContent='Price must be a whole number in KES.';return}
+var o={id:EI>-1?S.events[EI].id:uid(),title:t,start:fromLocalInput(w),venue:g('ev-venue').value.trim(),desc:g('ev-desc').value.trim(),price:pr?+pr:0,pub:g('ev-pub').checked};
+if(EI>-1)S.events[EI]=o;else S.events.push(o);EI=-1;['ev-title','ev-when','ev-venue','ev-desc','ev-price'].forEach(function(i){g(i).value=''});g('ev-pub').checked=true;renderSite();m.textContent='Saved. It appears on the Events section if published.'};
+document.getElementById('g-add').onclick=function(){var g=function(i){return document.getElementById(i)},m=g('g-msg');
+if(!g('g-file').files.length){m.textContent='Choose a photo first.';return}if(g('g-alt').value.trim().length<3){m.textContent='Add alt text describing the photo.';return}
+readImg(g('g-file'),function(p){if(!p){m.textContent='Photo must be JPG, PNG or WebP under 5 MB.';return}S.gallery.push({id:uid(),url:p,caption:g('g-cap').value.trim(),alt:g('g-alt').value.trim(),cat:g('g-cat').value,pub:g('g-pub').checked});['g-file','g-cap','g-alt'].forEach(function(i){g(i).value=''});renderSite();m.textContent='Photo added.'},1200)};
+renderSite();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/backend.js"></script>
+</body>
+</html>
