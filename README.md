@@ -5,9 +5,9 @@ Static front end (GitHub Pages) + free Supabase backend (database, login, storag
 
 ## Layout
 - `index.html`, `config.js`, `js/backend.js`, `assets/` : the website (GitHub Pages serves these)
-- `supabase/migrations/001_init.sql` : tables, security rules (RLS), payments, audit log, storage
+- `supabase/migrations/001_init.sql` and `002_events_gallery.sql` : tables, security rules (RLS), payments, audit log, storage
 - `supabase/functions/` : `register` (signup guard), `mpesa-stk-push`, `mpesa-callback`
-- `docs/` : setup, server guide, testing
+- `docs/` : SETUP, ADMIN_GUIDE (how to edit the site), SERVER_GUIDE, TESTING, and `register-single-file.ts` (paste-in version of the signup function)
 
 ## Quick start
 1. Upload this folder to a new GitHub repository (see docs/SETUP.md step 1).
@@ -19,4 +19,3 @@ Static front end (GitHub Pages) + free Supabase backend (database, login, storag
 - Never commit `.env`, the Supabase `service_role` key, Daraja keys or passwords.
 - The `anon` key in `config.js` is meant to be public; the database security rules protect your data.
 - Live M-Pesa payments stay OFF (`MPESA_ENV=sandbox`) until the owner approves.
-ip-salt supabase sec =@come2Bluecurrentswimming@anyday#tuswim!!
