@@ -52,7 +52,7 @@
     if (!r[0].error) { P.length = 0; r[0].data.forEach(function (x) { P.push(fromProg(x)); }); }
     if (!r[1].error) { S.c = r[1].data.map(fromCoach); }
     var v = r[2].data && r[2].data.value;
-    if (v) { if (v.hero) S.hero = { title: v.hero.title || S.hero.title, text: v.hero.text || '', video: v.hero.video || '' }; if (v.info) S.info = { email: v.info.email || '', address: v.info.address || '', hours: v.info.hours || '' }; S.wa = v.wa || S.wa; S.open = !!v.open; S.bundle = v.bundle || 0; if (v.founder) { S.f.name = v.founder.name; S.f.role = v.founder.role; S.f.bio = v.founder.bio; S.f.photo = v.founder.photo || S.f.photo; } }
+    if (v) { if (v.hero) S.hero = { title: v.hero.title || S.hero.title, text: v.hero.text || '', video: v.hero.video || '', image: v.hero.image || (v.hero.none ? '' : S.hero.image), alt: v.hero.alt || (v.hero.none ? '' : S.hero.alt), none: !!v.hero.none }; if (v.info) S.info = { email: v.info.email || '', address: v.info.address || '', hours: v.info.hours || '' }; S.wa = v.wa || S.wa; S.open = !!v.open; S.bundle = v.bundle || 0; if (v.founder) { S.f.name = v.founder.name; S.f.role = v.founder.role; S.f.bio = v.founder.bio; S.f.photo = v.founder.photo || S.f.photo; } }
   }
   async function loadPosts(member) {
     S.posts = [];
@@ -188,6 +188,7 @@
     status('Saving…', false, true); editorMsgs('Saving…');
     try {
       await upload(S.f, 'photo', 'founder');
+      await upload(S.hero, 'image', 'hero');
       for (var i = 0; i < S.c.length; i++) { S.c[i].id = S.c[i].id || crypto.randomUUID(); await upload(S.c[i], 'photo', 'coach'); }
       S.posts.forEach(function (p) { p.id = p.id || crypto.randomUUID(); });
       S.events.forEach(function (x) { x.id = x.id || crypto.randomUUID(); });
