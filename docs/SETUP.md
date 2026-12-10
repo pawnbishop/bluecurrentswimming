@@ -11,7 +11,7 @@ Custom domain later: Settings > Pages > Custom domain.
 
 ## 2. Supabase project
 1. supabase.com > New project (free plan). Choose a region close to Kenya (e.g. Europe or Mumbai if offered). Save the database password in a password manager.
-2. SQL Editor > New query > paste all of `supabase/migrations/001_init.sql` > Run. Then run `002_events_gallery.sql` the same way. Both must finish with no errors. (Already ran 001? Run only 002.)
+2. SQL Editor > New query > paste all of `supabase/migrations/001_init.sql` > Run. Then run `002_events_gallery.sql` the same way. Then run `003_grants_audit.sql` and `004_staff_roles.sql`. All must finish with no errors. (Not sure what state your database is in? Run `supabase/ALL_IN_ONE_reset_and_install.sql` instead: it resets and installs everything in one go.)
 3. Project Settings > API: copy **Project URL** and the **anon public** key into `config.js`, commit, push. (Never copy the service_role key anywhere.)
 4. Authentication > URL Configuration: Site URL = your Pages address; add it under Redirect URLs.
 5. Authentication > Providers > Email: keep "Confirm email" ON.
